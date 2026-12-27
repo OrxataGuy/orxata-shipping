@@ -68,4 +68,21 @@ return [
 
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | History
+    |--------------------------------------------------------------------------
+    |
+    | The browser keeps the data of the pages you visit, to go back quickly.
+    | Here it can have addresses and credentials, so it is kept encrypted
+    | and the key is thrown away when you log out.
+    |
+    */
+
+    'history' => [
+
+        'encrypt' => true,
+
+    ],
+
 ];

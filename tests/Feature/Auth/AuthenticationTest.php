@@ -52,4 +52,5 @@ test('users can logout', function () {
     $response->assertRedirect(route('home'));
 
     $this->assertGuest();
+    expect($this->get(route('home'))->inertiaPage())->toMatchArray(['clearHistory' => true, 'encryptHistory' => true]);
 });
