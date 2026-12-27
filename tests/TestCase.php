@@ -2,20 +2,40 @@
 
 namespace Tests;
 
+use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Sleep;
+use RuntimeException;
 
 abstract class TestCase extends BaseTestCase
 {
     /** The only password that the fake leak checker knows about. */
     public const string LEAKED_PASSWORD = 'a-leaked-password';
 
+    /**
+     * The tests delete every table of the database they use. A wrong setting must
+     * stop them here, before they reach the development or the production one.
+     */
+    public function createApplication(): Application
+    {
+        $app = parent::createApplication();
+        $database = $app->make('db')->connection()->getConfig();
+
+        if ($database['host'] !== '127.0.0.1' || $database['database'] !== 'shipping_test') {
+            throw new RuntimeException('The tests only run against the local "shipping_test" database.');
+        }
+
+        return $app;
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
 
         Sleep::fake();
+        Storage::fake();
 
         // No test may reach a real service.
         Http::preventStrayRequests();

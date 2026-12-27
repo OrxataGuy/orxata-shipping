@@ -68,6 +68,11 @@ class GarbiAdapter implements CarrierAdapter, SimulatesProgress
         return $found ? $this->shipment($found) : null;
     }
 
+    public function label(string $trackingNumber, ShipmentDetails $details): string
+    {
+        return $this->ask(fn () => $this->server->label($trackingNumber, $details));
+    }
+
     public function track(string $trackingNumber): array
     {
         return array_map(

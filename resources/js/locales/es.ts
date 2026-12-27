@@ -136,6 +136,7 @@ export default {
             createdAt: 'Creado el {date}',
             facts: 'Datos del envío',
             history: 'Historial',
+            label: 'Descargar la etiqueta',
             noHistory: 'Todavía no hay ningún cambio confirmado.',
             refresh: 'Actualizar el estado',
             simulate: 'Simular avance',

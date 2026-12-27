@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\Shipments\CancelShipment;
 use App\Actions\Shipments\CreateShipment;
+use App\Actions\Shipments\GetLabel;
 use App\Actions\Shipments\QuoteShipment;
 use App\Actions\Shipments\RefreshShipment;
 use App\Actions\Shipments\RequestPickup;
@@ -22,6 +23,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ShipmentController extends Controller
 {
@@ -97,6 +99,7 @@ class ShipmentController extends Controller
             ],
             'carrierIsActive' => $isActive,
             'can' => [
+                'label' => $shipment->hasLabel(),
                 'refresh' => $isActive && ! $shipment->status->isFinal(),
                 'cancel' => $isActive && $carriers->canCancel($shipment->carrier_code, $shipment->status),
                 'requestPickup' => $isActive && $shipment->canRequestPickup(),
@@ -104,6 +107,17 @@ class ShipmentController extends Controller
                     && $carriers->simulatesProgress($shipment->carrier_code),
             ],
         ]);
+    }
+
+    public function label(Shipment $shipment, GetLabel $getLabel): StreamedResponse
+    {
+        $pdf = $getLabel->handle($shipment);
+
+        return response()->streamDownload(
+            fn () => print ($pdf),
+            __('carriers.label.filename', ['number' => $shipment->tracking_number]),
+            ['Content-Type' => 'application/pdf', 'Cache-Control' => 'private, no-store'],
+        );
     }
 
     public function refresh(Shipment $shipment, RefreshShipment $refresh): RedirectResponse

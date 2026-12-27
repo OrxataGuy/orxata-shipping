@@ -4,11 +4,21 @@ return [
     'errors' => [
         'cannot_cancel' => 'Este envío ya no se puede cancelar.',
         'invalid_credentials' => 'El transportista no acepta estas credenciales. Revísalas y vuelve a ponerlas.',
+        'no_label' => 'Este envío no tiene etiqueta.',
         'not_active' => 'Este transportista no está activado. Actívalo para gestionar sus envíos.',
         'not_registered_yet' => 'El transportista todavía no tiene este envío. Espera unos minutos y vuelve a comprobarlo.',
         'pickup_not_possible' => 'Ya no se puede pedir una recogida para este envío.',
         'status_changed' => 'El estado del envío ha cambiado mientras tanto. Revísalo antes de seguir.',
         'unavailable' => 'El transportista no responde. Prueba otra vez dentro de un rato.',
+    ],
+
+    'label' => [
+        'fictional' => 'Etiqueta de ejemplo. Transportista ficticio: no sirve para enviar.',
+        'filename' => 'etiqueta-:number.pdf',
+        'parcel' => 'Bulto :number de :total',
+        'recipient' => 'Destinatario',
+        'sender' => 'Remitente',
+        'weight' => ':kilos kg en total',
     ],
 
     'garbi' => [

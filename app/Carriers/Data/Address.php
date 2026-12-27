@@ -18,6 +18,22 @@ final readonly class Address
     ) {}
 
     /**
+     * @param  array<string, string|null>  $data  As toArray() gives it
+     */
+    public static function fromArray(array $data): self
+    {
+        return new self(
+            name: (string) $data['name'],
+            street: (string) $data['street'],
+            postalCode: (string) $data['postal_code'],
+            city: (string) $data['city'],
+            country: (string) $data['country'],
+            phone: (string) $data['phone'],
+            email: $data['email'] ?? null,
+        );
+    }
+
+    /**
      * @return array<string, string|null>
      */
     public function toArray(): array

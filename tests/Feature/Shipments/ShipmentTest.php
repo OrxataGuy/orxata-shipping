@@ -200,7 +200,7 @@ test('deactivating the carrier stops everything that talks to it, but the shipme
 
     $this->get(route('shipments.show', $shipment))->assertOk()->assertInertia(fn (Assert $page) => $page
         ->where('carrierIsActive', false)
-        ->where('can', ['refresh' => false, 'cancel' => false, 'requestPickup' => false, 'simulate' => false]));
+        ->where('can', ['label' => true, 'refresh' => false, 'cancel' => false, 'requestPickup' => false, 'simulate' => false]));
 
     foreach (['refresh', 'cancel', 'simulate'] as $action) {
         $this->post(route("shipments.{$action}", $shipment))->assertSessionHasErrors(['carrier' => __('carriers.errors.not_active')]);
@@ -218,7 +218,7 @@ test('the detail shows the shipment, its history and what can be done', function
         ->where('shipment.recipient.postal_code', '28001')
         ->missing('shipment.user_id')
         ->has('shipment.events', 1)
-        ->where('can', ['refresh' => true, 'cancel' => true, 'requestPickup' => true, 'simulate' => true]));
+        ->where('can', ['label' => true, 'refresh' => true, 'cancel' => true, 'requestPickup' => true, 'simulate' => true]));
 });
 
 test('nobody else can see or touch a shipment', function (string $method, string $route) {
@@ -232,6 +232,7 @@ test('nobody else can see or touch a shipment', function (string $method, string
         ->and($shipment->pickup_reference)->toBeNull();
 })->with([
     ['GET', 'shipments.show'],
+    ['GET', 'shipments.label'],
     ['POST', 'shipments.refresh'],
     ['POST', 'shipments.cancel'],
     ['POST', 'shipments.pickup'],

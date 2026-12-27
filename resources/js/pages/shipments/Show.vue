@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Form, Head, Link } from '@inertiajs/vue3';
-import { ChevronsRight, RefreshCw } from '@lucide/vue';
+import { ChevronsRight, Printer, RefreshCw } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import CarrierError from '@/components/CarrierError.vue';
 import InputError from '@/components/InputError.vue';
@@ -29,7 +29,14 @@ import {
     formatWeight,
 } from '@/lib/format';
 import { index as carriersIndex } from '@/routes/carriers';
-import { cancel, index, pickup, refresh, simulate } from '@/routes/shipments';
+import {
+    cancel,
+    index,
+    label as labelRoute,
+    pickup,
+    refresh,
+    simulate,
+} from '@/routes/shipments';
 import type { ShipmentDetail } from '@/types';
 
 defineOptions({
@@ -45,6 +52,7 @@ const props = defineProps<{
     shipment: ShipmentDetail;
     carrierIsActive: boolean;
     can: {
+        label: boolean;
         refresh: boolean;
         cancel: boolean;
         requestPickup: boolean;
@@ -137,9 +145,17 @@ const parties = ['sender', 'recipient'] as const;
         </Alert>
 
         <div
-            v-if="can.refresh || can.simulate || can.cancel"
+            v-if="can.label || can.refresh || can.simulate || can.cancel"
             class="flex flex-wrap gap-3"
         >
+            <!-- A plain link: the browser downloads it, or comes back here with the error. -->
+            <Button v-if="can.label" as-child>
+                <a :href="labelRoute.url(shipment.id)">
+                    <Printer aria-hidden="true" />
+                    {{ t('shipments.show.label') }}
+                </a>
+            </Button>
+
             <Form
                 v-if="can.refresh"
                 v-bind="refresh.form(shipment.id)"

@@ -82,6 +82,14 @@ describe('every adapter', function () {
             ->and(adapter($code)->find('another'))->toBeNull();
     });
 
+    test('gives a label to print', function (string $code) {
+        $created = adapter($code)->create('ref', details());
+
+        expect($created->label ?? adapter($code)->label($created->trackingNumber, details()))->toStartWith('%PDF-')
+            // Without a shipment there is no label.
+            ->and(fn () => adapter($code)->label('unknown', details()))->toThrow(CarrierRejected::class);
+    });
+
     test('says that it is unavailable when it does not answer', function (string $code) {
         expect(fn () => adapter($code)->create('down', details('99901')))->toThrow(CarrierUnavailable::class)
             ->and(adapter($code)->find('down'))->toBeNull()

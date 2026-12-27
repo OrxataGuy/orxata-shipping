@@ -70,6 +70,16 @@ interface CarrierAdapter
     public function find(string $reference): ?CreatedShipment;
 
     /**
+     * The label to stick on the parcels, as a PDF.
+     *
+     * A carrier that only gives it when creating the shipment returns it in create()
+     * and answers here with CarrierRejected.
+     *
+     * @throws InvalidCredentials|CarrierRejected|CarrierUnavailable
+     */
+    public function label(string $trackingNumber, ShipmentDetails $details): string;
+
+    /**
      * Everything that has happened to the shipment, oldest first.
      *
      * @return list<TrackingEvent>

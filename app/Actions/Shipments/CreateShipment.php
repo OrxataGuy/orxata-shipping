@@ -9,6 +9,7 @@ use App\Carriers\Exceptions\CarrierUnavailable;
 use App\Enums\ShipmentStatus;
 use App\Models\Shipment;
 use App\Models\User;
+use Illuminate\Support\Facades\Storage;
 
 class CreateShipment
 {
@@ -49,6 +50,11 @@ class CreateShipment
             $shipment->delete();
 
             throw $exception;
+        }
+
+        if ($created->label !== null) {
+            // The shipment already exists: losing its label must not look like losing the shipment.
+            rescue(fn () => Storage::put($shipment->labelPath(), $created->label));
         }
 
         return $this->changeStatus->handle($shipment, ShipmentStatus::Created, created: $created);

@@ -60,17 +60,9 @@ class QuoteShipmentRequest extends FormRequest
 
     private function address(string $party): Address
     {
-        /** @var array{name: string, street: string, postal_code: string, city: string, country: string, phone: string, email?: string|null} $data */
+        /** @var array<string, string|null> $data */
         $data = $this->validated($party);
 
-        return new Address(
-            name: $data['name'],
-            street: $data['street'],
-            postalCode: $data['postal_code'],
-            city: $data['city'],
-            country: $data['country'],
-            phone: $data['phone'],
-            email: $data['email'] ?? null,
-        );
+        return Address::fromArray($data);
     }
 }

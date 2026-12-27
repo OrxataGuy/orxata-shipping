@@ -21,13 +21,15 @@
         <env name="BROADCAST_CONNECTION" value="null"/>
         <env name="CARRIERS_FICTIONAL" value="true"/>
         <env name="CACHE_STORE" value="array"/>
-        <env name="DB_CONNECTION" value="pgsql"/>
-        <env name="DB_HOST" value="127.0.0.1"/>
-        <env name="DB_PORT" value="35432"/>
-        <env name="DB_DATABASE" value="shipping_test"/>
-        <env name="DB_USERNAME" value="shipping"/>
-        <env name="DB_PASSWORD" value="shipping"/>
-        <env name="DB_URL" value=""/>
+        <!-- "force": aunque el .env apunte a otra base de datos, los tests solo pueden usar (y borrar) esta. -->
+        <env name="DB_CONNECTION" value="pgsql" force="true"/>
+        <env name="DB_HOST" value="127.0.0.1" force="true"/>
+        <env name="DB_PORT" value="35432" force="true"/>
+        <env name="DB_DATABASE" value="shipping_test" force="true"/>
+        <env name="DB_USERNAME" value="shipping" force="true"/>
+        <env name="DB_PASSWORD" value="shipping" force="true"/>
+        <env name="DB_URL" value="" force="true"/>
+        <env name="DB_DIRECT_HOST" value="" force="true"/>
         <env name="FILESYSTEM_DISK" value="local"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>

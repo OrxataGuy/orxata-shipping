@@ -12,6 +12,7 @@ use App\Carriers\Exceptions\CarrierRejected;
 use App\Carriers\Exceptions\CarrierUnavailable;
 use App\Carriers\Exceptions\InvalidCredentials;
 use App\Carriers\SimulatesProgress;
+use App\Carriers\Simulation\SimulatedLabel;
 use App\Enums\ShipmentStatus;
 use Carbon\CarbonImmutable;
 
@@ -73,6 +74,16 @@ class LlevantAdapter implements CarrierAdapter, SimulatesProgress
         $found = $this->send('BUS', $reference);
 
         return $found ? new CreatedShipment($found[0], (int) $found[1]) : null;
+    }
+
+    /**
+     * A real server would send the PDF. This one only knows the postal code, so it just says that it can be printed.
+     */
+    public function label(string $trackingNumber, ShipmentDetails $details): string
+    {
+        $this->send('ETI', $trackingNumber);
+
+        return SimulatedLabel::pdf('Llevant Cargo', $trackingNumber, $details);
     }
 
     public function track(string $trackingNumber): array

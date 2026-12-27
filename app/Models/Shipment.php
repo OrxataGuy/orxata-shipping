@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Carriers\Data\Address;
+use App\Carriers\Data\ShipmentDetails;
 use App\Enums\ShipmentStatus;
 use Database\Factories\ShipmentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -69,6 +71,37 @@ class Shipment extends Model
     public function events(): HasMany
     {
         return $this->hasMany(ShipmentEvent::class)->orderBy('id');
+    }
+
+    public function details(): ShipmentDetails
+    {
+        return new ShipmentDetails(
+            Address::fromArray($this->sender),
+            Address::fromArray($this->recipient),
+            $this->parcels,
+            $this->weight_grams,
+        );
+    }
+
+    /**
+     * Where its label is kept. One folder per user, to delete them all with the account.
+     */
+    public function labelPath(): string
+    {
+        return self::labelFolder($this->user_id)."/{$this->id}.pdf";
+    }
+
+    public static function labelFolder(string $userId): string
+    {
+        return "labels/{$userId}";
+    }
+
+    /**
+     * Nobody should stick the label of a shipment that is not going to travel.
+     */
+    public function hasLabel(): bool
+    {
+        return $this->tracking_number !== null && $this->status !== ShipmentStatus::Cancelled;
     }
 
     public function canRequestPickup(): bool

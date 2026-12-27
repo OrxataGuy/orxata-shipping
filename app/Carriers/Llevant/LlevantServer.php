@@ -46,6 +46,7 @@ class LlevantServer
             'TAR' => $this->tariff(...$arguments),
             'ALTA' => $this->register(...$arguments),
             'BUS' => $this->search(...$arguments),
+            'ETI' => $this->withShipment($arguments[0], fn () => 'OK'),
             'SEG' => $this->withShipment($arguments[0], $this->movements(...)),
             'ANU' => $this->withShipment($arguments[0], $this->void(...)),
             'REC' => $this->withShipment($arguments[0], fn () => $this->collect(...$arguments)),

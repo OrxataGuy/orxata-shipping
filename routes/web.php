@@ -28,6 +28,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         // All of these talk to the carrier.
         Route::middleware('throttle:carriers')->group(function () {
+            Route::get('{shipment}/label', 'label')->name('label')->can('view', 'shipment');
             Route::post('/', 'store')->name('store');
             Route::post('quote', 'quote')->name('quote');
             Route::post('{shipment}/refresh', 'refresh')->name('refresh')->can('update', 'shipment');

@@ -2,6 +2,8 @@
 
 namespace App\Carriers\Garbi;
 
+use App\Carriers\Data\ShipmentDetails;
+use App\Carriers\Simulation\SimulatedLabel;
 use App\Carriers\Simulation\SimulatedShipment;
 use App\Carriers\Simulation\TestPostalCode;
 use Carbon\CarbonImmutable;
@@ -101,6 +103,14 @@ class GarbiServer
         $shipment = SimulatedShipment::where('carrier_code', 'garbi')->where('reference', $clientRef)->first();
 
         return $shipment ? $this->summary($shipment) : null;
+    }
+
+    /**
+     * A real server would already have the addresses. This one only keeps the postal code.
+     */
+    public function label(string $trackingCode, ShipmentDetails $details): string
+    {
+        return SimulatedLabel::pdf('Garbí Express', $this->get($trackingCode)->tracking_number, $details);
     }
 
     /**
