@@ -4,10 +4,12 @@ namespace Tests;
 
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Sleep;
 use RuntimeException;
+use Tests\Support\FakeFedex;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -37,12 +39,16 @@ abstract class TestCase extends BaseTestCase
         Sleep::fake();
         Storage::fake();
 
+        // It has to remember the shipments during the whole test.
+        $this->app->singleton(FakeFedex::class);
+
         // No test may reach a real service.
         Http::preventStrayRequests();
         Http::fake([
             'api.pwnedpasswords.com/*' => Http::response(
                 substr(strtoupper(sha1(self::LEAKED_PASSWORD)), 5).':10',
             ),
+            'apis-sandbox.fedex.com/*' => fn (Request $request) => app(FakeFedex::class)->answer($request),
         ]);
     }
 }

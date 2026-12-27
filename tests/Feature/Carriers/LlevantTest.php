@@ -28,8 +28,8 @@ test('it collects in the morning with two days of notice', function (string $dat
     $window = new PickupWindow(CarbonImmutable::parse($date, PickupWindow::TIMEZONE), $from, $until);
 
     $error
-        ? expect(fn () => adapter('llevant')->requestPickup($tracking, $window))->toThrow(CarrierRejected::class, $error)
-        : expect(adapter('llevant')->requestPickup($tracking, $window))->toStartWith('R');
+        ? expect(fn () => adapter('llevant')->requestPickup($tracking, details(), $window))->toThrow(CarrierRejected::class, $error)
+        : expect(adapter('llevant')->requestPickup($tracking, details(), $window))->toStartWith('R');
 })->with([
     'in two days' => ['2027-01-06', '08:00', '14:00', null],
     'tomorrow' => ['2027-01-05', '08:00', '14:00', 'dos días'],

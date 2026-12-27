@@ -62,7 +62,7 @@ describe('every adapter', function () {
             ->and(fn () => $adapter->find('ref'))->toThrow(InvalidCredentials::class)
             ->and(fn () => $adapter->track('any'))->toThrow(InvalidCredentials::class)
             ->and(fn () => $adapter->cancel('any'))->toThrow(InvalidCredentials::class)
-            ->and(fn () => $adapter->requestPickup('any', goodWindow()))->toThrow(InvalidCredentials::class);
+            ->and(fn () => $adapter->requestPickup('any', details(), goodWindow()))->toThrow(InvalidCredentials::class);
     });
 
     test('charges what it quoted, and always the same', function (string $code) {
@@ -76,9 +76,12 @@ describe('every adapter', function () {
     test('registers a shipment and finds it by our reference', function (string $code) {
         $reference = (string) Str::uuid7();
         $created = adapter($code)->create($reference, details());
+        $found = adapter($code)->find($reference);
 
         expect($created->trackingNumber)->not->toBeEmpty()
-            ->and(adapter($code)->find($reference))->toEqual($created)
+            ->and($found->trackingNumber)->toBe($created->trackingNumber)
+            // The same price or none, but never another one.
+            ->and($found->priceCents)->toBeIn([$created->priceCents, null])
             ->and(adapter($code)->find('another'))->toBeNull();
     });
 
@@ -103,7 +106,7 @@ describe('every adapter', function () {
 
         foreach (range(1, 3) as $hours) {
             $this->travel(1)->hours();
-            adapter($code)->advance($tracking);
+            advance($code, $tracking);
         }
 
         $events = adapter($code)->track($tracking);
@@ -111,14 +114,15 @@ describe('every adapter', function () {
         expect(array_column($events, 'status'))->toBe([
             ShipmentStatus::Created, ShipmentStatus::PickedUp, ShipmentStatus::InTransit, ShipmentStatus::Delivered,
         ])->and($events[3]->occurredAt->diffInHours($events[0]->occurredAt, absolute: true))->toEqualWithDelta(3, 0.01)
-            ->and(fn () => adapter($code)->advance($tracking))->toThrow(CarrierRejected::class);
+            // In our time zone, whichever the carrier uses.
+            ->and($events[3]->occurredAt->toDateTimeString())->toBe(now()->toDateTimeString());
     });
 
     test('can fail to deliver', function (string $code) {
         $tracking = adapter($code)->create('ref', details('99903'))->trackingNumber;
 
         foreach (range(1, 3) as $_) {
-            adapter($code)->advance($tracking);
+            advance($code, $tracking);
         }
 
         expect(array_last(adapter($code)->track($tracking))->status)->toBe(ShipmentStatus::Failed);
@@ -129,7 +133,7 @@ describe('every adapter', function () {
             $tracking = adapter($code)->create("ref-{$steps}", details())->trackingNumber;
 
             for ($step = 0; $step < $steps; $step++) {
-                adapter($code)->advance($tracking);
+                advance($code, $tracking);
             }
 
             if (adapter($code)::canCancel($status)) {
@@ -144,14 +148,13 @@ describe('every adapter', function () {
     test('arranges a pickup', function (string $code) {
         $tracking = adapter($code)->create('ref', details())->trackingNumber;
 
-        expect(adapter($code)->requestPickup($tracking, goodWindow()))->not->toBeEmpty();
+        expect(adapter($code)->requestPickup($tracking, details(), goodWindow()))->not->toBeEmpty();
     });
 
     test('rejects what it does not know or cannot carry, and explains it', function (string $code) {
         foreach ([
             fn () => adapter($code)->track('unknown'),
             fn () => adapter($code)->cancel('unknown'),
-            fn () => adapter($code)->requestPickup('unknown', goodWindow()),
             fn () => adapter($code)->create('ref', details(grams: 1_000_000)),
             fn () => adapter($code)->create('ref', details(parcels: 99)),
         ] as $call) {

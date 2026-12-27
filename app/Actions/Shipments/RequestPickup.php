@@ -23,7 +23,7 @@ class RequestPickup
             throw new CarrierRejected(__('carriers.errors.pickup_not_possible'));
         }
 
-        $reference = $adapter->requestPickup((string) $shipment->tracking_number, $window);
+        $reference = $adapter->requestPickup((string) $shipment->tracking_number, $shipment->details(), $window);
 
         $shipment->update([
             'pickup_date' => $window->date->toDateString(),

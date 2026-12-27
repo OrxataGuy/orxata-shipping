@@ -4,6 +4,7 @@ namespace App\Carriers;
 
 use App\Carriers\Data\CredentialField;
 use App\Carriers\Exceptions\CarrierNotActive;
+use App\Carriers\Fedex\FedexAdapter;
 use App\Carriers\Garbi\GarbiAdapter;
 use App\Carriers\Llevant\LlevantAdapter;
 use App\Enums\ShipmentStatus;
@@ -16,6 +17,7 @@ class CarrierRegistry
 {
     /** @var array<string, class-string<CarrierAdapter>> */
     public const array ADAPTERS = [
+        'fedex-test' => FedexAdapter::class,
         'garbi' => GarbiAdapter::class,
         'llevant' => LlevantAdapter::class,
     ];

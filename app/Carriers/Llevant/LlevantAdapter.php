@@ -100,7 +100,7 @@ class LlevantAdapter implements CarrierAdapter, SimulatesProgress
         $this->send('ANU', $trackingNumber);
     }
 
-    public function requestPickup(string $trackingNumber, PickupWindow $window): string
+    public function requestPickup(string $trackingNumber, ShipmentDetails $details, PickupWindow $window): string
     {
         return $this->send(
             'REC',

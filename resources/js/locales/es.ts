@@ -76,6 +76,8 @@ export default {
         inactive: 'Sin activar',
         seeCredentials: 'Ver credenciales',
         untested: 'No probado',
+        trademarks:
+            'Los nombres de los transportistas reales son de sus empresas. Orxata Shipping no tiene relación con ninguna de ellas.',
         verifiedAt: 'Última comprobación de las credenciales: {date}',
         index: {
             description:
@@ -132,6 +134,8 @@ export default {
             package: 'Paquete',
             quote: 'Calcular el precio',
             quoteFailed: 'No se ha podido calcular el precio. Prueba otra vez.',
+            quoteUnknown:
+                'Este transportista no dice el precio por adelantado.',
             reference: 'Tu referencia (opcional)',
             submit: 'Crear el envío',
             weight: 'Peso total (kg)',

@@ -61,22 +61,23 @@ const payload = () => {
 const errors = () => form.errors as Partial<Record<string, string>>;
 
 const price = ref<number | null>(null);
-const quoteFailed = ref(false);
-const http = useHttp<Record<string, never>, { price_cents: number }>({});
+// Why there is no price after asking for it.
+const noPrice = ref<'quoteFailed' | 'quoteUnknown' | null>(null);
+const http = useHttp<Record<string, never>, { price_cents: number | null }>({});
 
 // An old price is worse than none.
 watch(
     () => form.data(),
     () => {
         price.value = null;
-        quoteFailed.value = false;
+        noPrice.value = null;
     },
     { deep: true },
 );
 
 const askPrice = async () => {
     form.clearErrors();
-    quoteFailed.value = false;
+    noPrice.value = null;
 
     try {
         const response = await http.transform(payload).submit(quote(), {
@@ -84,8 +85,12 @@ const askPrice = async () => {
         });
 
         price.value = response?.price_cents ?? null;
+
+        if (response && price.value === null) {
+            noPrice.value = 'quoteUnknown';
+        }
     } catch {
-        quoteFailed.value = true;
+        noPrice.value = 'quoteFailed';
     }
 };
 
@@ -237,8 +242,8 @@ const submit = () => {
                             formatMoney(price)
                         }}</strong>
                     </template>
-                    <span v-else-if="quoteFailed" class="text-sm">{{
-                        t('shipments.create.quoteFailed')
+                    <span v-else-if="noPrice" class="text-sm">{{
+                        t(`shipments.create.${noPrice}`)
                     }}</span>
                 </p>
                 <div class="flex flex-col gap-3 sm:flex-row">

@@ -134,5 +134,9 @@ defineProps<{
                 </div>
             </li>
         </ul>
+
+        <p class="text-sm text-muted-foreground">
+            {{ t('carriers.trademarks') }}
+        </p>
     </div>
 </template>

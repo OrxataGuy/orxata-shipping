@@ -24,8 +24,8 @@ test('it collects in the morning or in the afternoon, from Monday to Friday', fu
     $window = new PickupWindow(CarbonImmutable::parse($date, PickupWindow::TIMEZONE), $from, $until);
 
     $error
-        ? expect(fn () => adapter('garbi')->requestPickup($tracking, $window))->toThrow(CarrierRejected::class, $error)
-        : expect(adapter('garbi')->requestPickup($tracking, $window))->toStartWith($tracking);
+        ? expect(fn () => adapter('garbi')->requestPickup($tracking, details(), $window))->toThrow(CarrierRejected::class, $error)
+        : expect(adapter('garbi')->requestPickup($tracking, details(), $window))->toStartWith($tracking);
 })->with([
     'tomorrow morning' => ['2027-01-05', '09:00', '14:00', null],
     'tomorrow afternoon' => ['2027-01-05', '14:30', '20:00', null],

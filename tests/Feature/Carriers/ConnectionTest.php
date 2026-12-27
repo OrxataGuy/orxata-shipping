@@ -15,11 +15,14 @@ test('the catalogue shows each carrier and whether it is active, never the crede
         ->assertDontSee('GARBI-TEST')
         ->assertInertia(fn (Assert $page) => $page
             ->component('carriers/Index')
-            ->has('carriers', 2)
-            ->where('carriers.0.code', 'garbi')
-            ->where('carriers.0.connection.is_active', true)
-            ->missing('carriers.0.connection.credentials')
-            ->where('carriers.1.connection', null));
+            ->has('carriers', 3)
+            ->where('carriers.0.code', 'fedex-test')
+            ->where('carriers.0.is_tested', false)
+            ->where('carriers.0.connection', null)
+            ->where('carriers.1.code', 'garbi')
+            ->where('carriers.1.connection.is_active', true)
+            ->missing('carriers.1.connection.credentials')
+            ->where('carriers.2.connection', null));
 });
 
 test('the fictional carriers are hidden unless they are enabled', function () {
@@ -27,7 +30,9 @@ test('the fictional carriers are hidden unless they are enabled', function () {
     $user = userWithCarriers();
     $this->actingAs($user);
 
-    $this->get(route('carriers.index'))->assertInertia(fn (Assert $page) => $page->has('carriers', 0));
+    $this->get(route('carriers.index'))->assertInertia(fn (Assert $page) => $page
+        ->has('carriers', 1)
+        ->where('carriers.0.is_fictional', false));
     $this->get(route('connections.create', 'garbi'))->assertNotFound();
     // Having activated it before does not help.
     $this->post(route('shipments.store'), shipmentForm())->assertSessionHasErrors('carrier');

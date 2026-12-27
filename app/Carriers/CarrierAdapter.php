@@ -64,6 +64,7 @@ interface CarrierAdapter
 
     /**
      * Look up a shipment by our id: this is how we learn what happened after a create() without answer.
+     * The price is null if the carrier does not say it here.
      *
      * @throws InvalidCredentials|CarrierUnavailable
      */
@@ -100,5 +101,5 @@ interface CarrierAdapter
      *
      * @throws InvalidCredentials|CarrierRejected|CarrierUnavailable
      */
-    public function requestPickup(string $trackingNumber, PickupWindow $window): string;
+    public function requestPickup(string $trackingNumber, ShipmentDetails $details, PickupWindow $window): string;
 }

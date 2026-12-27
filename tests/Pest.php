@@ -5,12 +5,14 @@ use App\Carriers\CarrierAdapter;
 use App\Carriers\CarrierRegistry;
 use App\Carriers\Data\Address;
 use App\Carriers\Data\ShipmentDetails;
+use App\Carriers\SimulatesProgress;
 use App\Models\CarrierConnection;
 use App\Models\Shipment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider;
 use PragmaRX\Google2FA\Google2FA;
+use Tests\Support\FakeFedex;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)
@@ -82,6 +84,11 @@ function shipmentForm(array $overrides = []): array
 function adapter(string $code, string $credentials = 'valid'): CarrierAdapter
 {
     return app(CarrierRegistry::class)->adapter($code, [
+        'fedex-test' => [
+            'valid' => FakeFedex::CREDENTIALS,
+            'wrong' => [...FakeFedex::CREDENTIALS, 'secret_key' => 'wrong', 'tracking_secret_key' => 'wrong'],
+            'down' => ['api_key' => 'down', 'secret_key' => 'down', 'account_number' => '123456789', 'tracking_api_key' => 'down', 'tracking_secret_key' => 'down'],
+        ],
         'garbi' => [
             'valid' => ['api_key' => 'GARBI-TEST'],
             'wrong' => ['api_key' => 'something-else'],
@@ -93,6 +100,16 @@ function adapter(string $code, string $credentials = 'valid'): CarrierAdapter
             'down' => ['username' => 'test', 'password' => 'secret', 'customer_code' => '000000'],
         ],
     ][$code][$credentials]);
+}
+
+/**
+ * Move the parcel on the carrier's side.
+ */
+function advance(string $code, string $trackingNumber): void
+{
+    $adapter = adapter($code);
+
+    $adapter instanceof SimulatesProgress ? $adapter->advance($trackingNumber) : app(FakeFedex::class)->advance($trackingNumber);
 }
 
 /**

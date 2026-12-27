@@ -21,6 +21,29 @@ return [
         'weight' => ':kilos kg en total',
     ],
 
+    'fedex-test' => [
+        'description' => 'El entorno de pruebas de FedEx: los envíos no existen y no cuestan nada. Un bulto, dentro de España.',
+        'hint' => 'Necesitas dos proyectos en developer.fedex.com, porque FedEx separa el seguimiento. Uno con las API de envíos (Ship), tarifas (Rates and Transit Times) y recogidas (Pickup Request), y otro con Basic Integrated Visibility. Copia las claves de prueba (Test Key), no las de producción. FedEx contesta con datos de ejemplo: el precio, la etiqueta y el seguimiento no serán los de tu envío.',
+        'fields' => [
+            'api_key' => 'Clave de API de envíos',
+            'secret_key' => 'Clave secreta de envíos',
+            'account_number' => 'Número de cuenta de pruebas (9 cifras)',
+            'tracking_api_key' => 'Clave de API de seguimiento',
+            'tracking_secret_key' => 'Clave secreta de seguimiento',
+        ],
+        'errors' => [
+            'address_too_long' => 'FedEx admite 105 letras para la calle y 35 para la población. Acorta la dirección.',
+            'forbidden' => 'FedEx no da permiso para esta gestión. Comprueba que tu proyecto de developer.fedex.com tiene activada la API que hace falta.',
+            'label_lost' => 'FedEx solo da la etiqueta al crear el envío, y esta no nos llegó. Cancela el envío y crea otro.',
+            'not_cancelled' => 'FedEx no ha cancelado el envío.',
+            'not_found' => 'FedEx no encuentra este envío.',
+            'one_parcel' => 'Con FedEx, de momento solo se puede enviar un bulto.',
+            'only_spain' => 'Con FedEx, de momento solo se puede enviar dentro de España.',
+            'rejected' => 'FedEx no lo acepta: :message',
+            'rejected_without_reason' => 'FedEx no lo acepta y no dice por qué.',
+        ],
+    ],
+
     'garbi' => [
         'description' => 'Rápido. Un solo bulto de hasta 20 kg, dentro de la península.',
         'hint' => 'Es un transportista ficticio: sirve cualquier clave que empiece por GARBI-, por ejemplo GARBI-1234.',

@@ -92,7 +92,7 @@ class GarbiAdapter implements CarrierAdapter, SimulatesProgress
     /**
      * Garbí does not take hours, only "morning" (9 to 14) or "afternoon" (15 to 19).
      */
-    public function requestPickup(string $trackingNumber, PickupWindow $window): string
+    public function requestPickup(string $trackingNumber, ShipmentDetails $details, PickupWindow $window): string
     {
         $slot = match (true) {
             $window->from <= '09:00' && $window->until >= '14:00' => 'MORNING',
