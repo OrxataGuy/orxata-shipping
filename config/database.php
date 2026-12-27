@@ -96,6 +96,8 @@ return [
             'prefix' => '',
             'prefix_indexes' => true,
             'search_path' => 'public',
+            // Otherwise a failed query would write addresses in the logs.
+            'mask_bindings_in_exception_messages' => true,
             'sslmode' => env('DB_SSLMODE', 'prefer'),
             // Migrations skip Neon's connection pooler and use the direct host.
             'direct' => array_filter([

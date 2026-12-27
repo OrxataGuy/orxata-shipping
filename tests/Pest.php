@@ -1,5 +1,12 @@
 <?php
 
+use App\Actions\Shipments\CreateShipment;
+use App\Carriers\CarrierAdapter;
+use App\Carriers\CarrierRegistry;
+use App\Carriers\Data\Address;
+use App\Carriers\Data\ShipmentDetails;
+use App\Models\CarrierConnection;
+use App\Models\Shipment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider;
@@ -27,4 +34,85 @@ function userWithTwoFactor(): array
 function currentTwoFactorCode(string $secret): string
 {
     return app(Google2FA::class)->getCurrentOtp($secret);
+}
+
+/**
+ * The addresses and parcels of a shipment that every carrier accepts, as the form sends them.
+ *
+ * @param  array<string, mixed>  $overrides  With dots: ['recipient.postal_code' => '99901']
+ * @return array<string, mixed>
+ */
+function shipmentForm(array $overrides = []): array
+{
+    $form = [
+        'carrier' => 'garbi',
+        'reference' => 'Pedido 1',
+        'sender' => [
+            'name' => 'Tienda de Prueba',
+            'street' => 'Calle de Prueba, 1',
+            'postal_code' => '46001',
+            'city' => 'València',
+            'country' => 'ES',
+            'phone' => '600000001',
+            'email' => null,
+        ],
+        'recipient' => [
+            'name' => 'Persona de Prueba',
+            'street' => 'Avenida de Prueba, 2',
+            'postal_code' => '28001',
+            'city' => 'Madrid',
+            'country' => 'ES',
+            'phone' => '600000002',
+            'email' => 'recipient@example.com',
+        ],
+        'parcels' => 1,
+        'weight_grams' => 2500,
+    ];
+
+    foreach ($overrides as $key => $value) {
+        data_set($form, $key, $value);
+    }
+
+    return $form;
+}
+
+/**
+ * What talks to a carrier, with credentials that it accepts, that are wrong or that make it stop answering.
+ */
+function adapter(string $code, string $credentials = 'valid'): CarrierAdapter
+{
+    return app(CarrierRegistry::class)->adapter($code, [
+        'garbi' => [
+            'valid' => ['api_key' => 'GARBI-TEST'],
+            'wrong' => ['api_key' => 'something-else'],
+            'down' => ['api_key' => 'GARBI-DOWN'],
+        ],
+        'llevant' => [
+            'valid' => ['username' => 'test', 'password' => 'secret', 'customer_code' => '123456'],
+            'wrong' => ['username' => 'test', 'password' => 'secret', 'customer_code' => 'abc'],
+            'down' => ['username' => 'test', 'password' => 'secret', 'customer_code' => '000000'],
+        ],
+    ][$code][$credentials]);
+}
+
+/**
+ * A user with both fictional carriers active.
+ */
+function userWithCarriers(): User
+{
+    $user = User::factory()->create();
+    CarrierConnection::factory()->for($user)->create();
+    CarrierConnection::factory()->for($user)->llevant()->create();
+
+    return $user;
+}
+
+/**
+ * A shipment that exists on both sides: in the app and in the carrier's simulation.
+ */
+function createdShipment(User $user, string $carrier = 'garbi', string $postalCode = '28001'): Shipment
+{
+    $address = fn (string $postalCode) => new Address('Prueba', 'Calle de Prueba, 1', $postalCode, 'Madrid', 'ES', '600000000');
+
+    return app(CreateShipment::class)->handle($user, $carrier, new ShipmentDetails($address('46001'), $address($postalCode), 1, 2500));
 }

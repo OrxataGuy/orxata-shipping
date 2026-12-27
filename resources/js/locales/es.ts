@@ -28,6 +28,7 @@ export default {
         showPassword: 'Mostrar la contraseña',
     },
     nav: {
+        carriers: 'Transportistas',
         dashboard: 'Resumen',
         home: 'Ir a la portada',
         logOut: 'Cerrar sesión',
@@ -35,7 +36,130 @@ export default {
         menu: 'Menú',
         menuDescription: 'Menú de navegación en el móvil.',
         settings: 'Ajustes',
+        shipments: 'Envíos',
         toggleMenu: 'Abrir o cerrar el menú',
+    },
+    countries: {
+        ES: 'España',
+        PT: 'Portugal',
+        FR: 'Francia',
+    },
+    address: {
+        name: 'Nombre o empresa',
+        street: 'Dirección',
+        postal_code: 'Código postal',
+        city: 'Población',
+        country: 'País',
+        phone: 'Teléfono',
+        email: 'Email (opcional)',
+    },
+    dashboard: {
+        counts: 'Envíos por estado',
+        latest: 'Últimos envíos',
+        noCarriers: 'Activa tu primer transportista',
+        noCarriersText:
+            'Para crear envíos necesitas al menos un transportista activo. Se activa con las credenciales de tu contrato.',
+        seeAll: 'Ver todos',
+    },
+    carriers: {
+        activate: 'Activar',
+        active: 'Activo',
+        deactivate: 'Desactivar',
+        fictional: 'Ficticio',
+        goActivate: 'Ir a transportistas',
+        inactive: 'Sin activar',
+        seeCredentials: 'Ver credenciales',
+        untested: 'No probado',
+        verifiedAt: 'Última comprobación de las credenciales: {date}',
+        index: {
+            description:
+                'Activa los que uses con las credenciales de tu contrato. Si desactivas uno, sus credenciales quedan guardadas.',
+        },
+        connect: {
+            breadcrumb: 'Activar',
+            title: 'Activar {carrier}',
+            description:
+                'Antes de guardar las credenciales comprobamos que el transportista las acepta.',
+            storage:
+                'Las guardamos cifradas y solo las usamos para gestionar tus envíos. Puedes verlas cuando quieras confirmando tu contraseña.',
+            submit: 'Comprobar y activar',
+        },
+        credentials: {
+            breadcrumb: 'Credenciales',
+            title: 'Credenciales de {carrier}',
+            description:
+                'Solo tú puedes verlas en tu cuenta. No las compartas.',
+            change: 'Cambiar las credenciales',
+        },
+    },
+    shipments: {
+        status: {
+            unconfirmed: 'Sin confirmar',
+            created: 'Creado',
+            picked_up: 'Recogido',
+            in_transit: 'En camino',
+            delivered: 'Entregado',
+            cancelled: 'Cancelado',
+            failed: 'Fallido',
+        },
+        fields: {
+            carrier: 'Transportista',
+            createdAt: 'Fecha',
+            parcels: 'Bultos',
+            price: 'Precio',
+            recipient: 'Destinatario',
+            reference: 'Referencia',
+            sender: 'Remitente',
+            status: 'Estado',
+            trackingNumber: 'Seguimiento',
+            weight: 'Peso',
+        },
+        index: {
+            empty: 'Todavía no hay envíos',
+            emptyText: 'Cuando crees el primero, aparecerá aquí con su estado.',
+            newer: 'Más recientes',
+            older: 'Más antiguos',
+            pages: 'Páginas de envíos',
+        },
+        create: {
+            title: 'Nuevo envío',
+            package: 'Paquete',
+            quote: 'Calcular el precio',
+            quoteFailed: 'No se ha podido calcular el precio. Prueba otra vez.',
+            reference: 'Tu referencia (opcional)',
+            submit: 'Crear el envío',
+            weight: 'Peso total (kg)',
+        },
+        show: {
+            title: 'Detalle del envío',
+            heading: 'Envío para {name}, {city}',
+            createdAt: 'Creado el {date}',
+            facts: 'Datos del envío',
+            history: 'Historial',
+            noHistory: 'Todavía no hay ningún cambio confirmado.',
+            refresh: 'Actualizar el estado',
+            simulate: 'Simular avance',
+            cancel: 'Cancelar el envío',
+            cancelTitle: '¿Cancelar este envío?',
+            cancelText:
+                'Se lo pediremos a {carrier}. No se puede deshacer: si cambias de idea, tendrás que crear otro.',
+            unconfirmed: 'El transportista no ha respondido',
+            unconfirmedText:
+                'No sabemos si ha registrado el envío. No crees otro igual, porque podrías pagarlo dos veces: espera un momento y pulsa «Actualizar el estado».',
+            inactive: '{carrier} no está activado',
+            inactiveText: 'Puedes ver el envío, pero no gestionarlo.',
+        },
+        pickup: {
+            title: 'Recogida',
+            description:
+                'El transportista pasará por la dirección del remitente.',
+            date: 'Día',
+            from: 'Desde las',
+            until: 'Hasta las',
+            submit: 'Pedir la recogida',
+            requested:
+                'Solicitada para el {date}, de {from} a {until}. Referencia: {reference}.',
+        },
     },
     home: {
         title: 'Inicio',
