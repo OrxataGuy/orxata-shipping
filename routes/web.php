@@ -4,6 +4,7 @@ use App\Http\Controllers\CarrierConnectionController;
 use App\Http\Controllers\CarrierController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ShipmentController;
+use App\Http\Controllers\SuggestionController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Welcome')->name('home');
@@ -19,6 +20,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('connections/{connection}', 'show')->name('show')->can('view', 'connection')->middleware('password.confirm');
         Route::post('connections/{connection}/activate', 'activate')->name('activate')->can('update', 'connection')->middleware('throttle:carriers');
         Route::post('connections/{connection}/deactivate', 'deactivate')->name('deactivate')->can('update', 'connection');
+    });
+
+    Route::controller(SuggestionController::class)->prefix('suggestions')->name('suggestions.')->middleware('throttle:suggestions')->group(function () {
+        Route::post('contacts', 'contacts')->name('contacts');
+        Route::post('addresses', 'addresses')->name('addresses');
     });
 
     Route::controller(ShipmentController::class)->prefix('shipments')->name('shipments.')->group(function () {

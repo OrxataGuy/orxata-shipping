@@ -12,6 +12,8 @@ export default {
         loading: 'Cargando',
         more: 'Más',
         save: 'Guardar',
+        suggestions:
+            '1 sugerencia. Usa las flechas para elegirla. | {n} sugerencias. Usa las flechas para elegir una.',
     },
     fields: {
         confirmPassword: 'Repite la contraseña',
@@ -46,7 +48,11 @@ export default {
     },
     address: {
         name: 'Nombre o empresa',
+        contacts: 'Personas y empresas de tus envíos',
         street: 'Dirección',
+        streetPlaceholder: 'Calle, número y población',
+        streets: 'Direcciones',
+        source: 'CartoCiudad CC-BY 4.0 scne.es',
         postal_code: 'Código postal',
         city: 'Población',
         country: 'País',

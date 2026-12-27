@@ -29,6 +29,14 @@ export type Address = {
     email: string | null;
 };
 
+export type AddressSuggestion = {
+    street: string;
+    /** Null when the street has several: it depends on the number. */
+    postal_code: string | null;
+    city: string;
+    has_number: boolean;
+};
+
 export type Country = 'ES' | 'PT' | 'FR';
 
 export type ShipmentDetail = ShipmentSummary & {

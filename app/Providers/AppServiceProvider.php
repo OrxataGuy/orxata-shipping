@@ -47,6 +47,9 @@ class AppServiceProvider extends ServiceProvider
         // Nobody should use this app to try credentials against a carrier, or to flood it.
         RateLimiter::for('carriers', fn (Request $request) => Limit::perMinute(30)->by($request->user()?->id));
 
+        // One request for each pause while typing. The address search is a free public service: we must not abuse it.
+        RateLimiter::for('suggestions', fn (Request $request) => Limit::perMinute(90)->by($request->user()?->id));
+
         Password::defaults(fn (): Password => Password::min(12)->uncompromised());
     }
 }
