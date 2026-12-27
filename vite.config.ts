@@ -17,7 +17,8 @@ export default defineConfig({
                 }),
             ],
         }),
-        inertia(),
+        // Server-side rendering is off here and in config/inertia.php: app.ts needs a browser.
+        inertia({ ssr: false }),
         tailwindcss(),
         vue({
             template: {
