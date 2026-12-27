@@ -7,6 +7,7 @@ use App\Carriers\Exceptions\CarrierException;
 use App\Carriers\Exceptions\CarrierRejected;
 use App\Models\Shipment;
 use Illuminate\Support\Facades\Storage;
+use Throwable;
 
 class GetLabel
 {
@@ -28,13 +29,25 @@ class GetLabel
 
         $path = $shipment->labelPath();
 
-        if (Storage::exists($path)) {
-            return (string) Storage::get($path);
+        $storageFailed = false;
+
+        try {
+            if (Storage::exists($path)) {
+                return (string) Storage::get($path);
+            }
+        } catch (Throwable $exception) {
+            report($exception);
+            $storageFailed = true;
         }
 
-        $label = $this->carriers
-            ->forUser($shipment->user, $shipment->carrier_code)
-            ->label((string) $shipment->tracking_number, $shipment->details());
+        try {
+            $label = $this->carriers
+                ->forUser($shipment->user, $shipment->carrier_code)
+                ->label((string) $shipment->tracking_number, $shipment->details());
+        } catch (CarrierRejected $exception) {
+            // Perhaps we do have it: nobody should cancel a shipment because of our storage.
+            throw $storageFailed ? new CarrierRejected(__('carriers.errors.label_unavailable')) : $exception;
+        }
 
         // If it cannot be kept, the user still gets it. It will be asked for again next time.
         rescue(fn () => Storage::put($path, $label));

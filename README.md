@@ -2,7 +2,7 @@
 
 Un panel para gestionar envíos con varios transportistas desde el mismo sitio. Cada usuario pone las credenciales de su contrato con cada transportista, y la app las usa para pedir precio, crear el envío, sacar la etiqueta, pedir la recogida y seguir el paquete.
 
-> **En construcción.** Funcionan las cuentas, los transportistas, los envíos y las etiquetas. Faltan la API pública, la demo y la publicación en `shipping.orxataguy.com`. Es un proyecto de portfolio, sin relación con ninguna empresa de transporte.
+> **En construcción.** Funcionan las cuentas, los transportistas, los envíos y las etiquetas. Faltan la API pública y la demo, y todavía no está publicado en `shipping.orxataguy.com`. Es un proyecto de portfolio, sin relación con ninguna empresa de transporte.
 
 ![Lista de envíos con su transportista, su estado y su precio](docs/screenshots/envios.png)
 
@@ -69,6 +69,7 @@ Cada una tiene su nota en [`docs/decisions`](docs/decisions), con el contexto y 
 | [CSP con nonce y cookie que no se comparte entre subdominios](docs/decisions/0005-cabeceras-y-sesiones.md) | `unsafe-inline` y renderizado en el servidor |
 | [UUID v7 como identificador](docs/decisions/0001-identificadores-uuid.md) | Números correlativos y ULID |
 | [Sin passkeys](docs/decisions/0002-sin-passkeys.md) | Dos caminos de acceso, uno de ellos sin 2FA |
+| [Primero la base de datos y después el código](docs/decisions/0010-publicacion.md), y solo si pasan los tests | Que Vercel publique con cada cambio, o migrar al arrancar el servidor |
 
 ## Arrancarlo en local
 
@@ -96,6 +97,8 @@ composer check      # todo, como en GitHub Actions
 ```
 
 Los tests usan PostgreSQL, se niegan a arrancar si la base de datos no es la local de pruebas y nunca llaman a un servicio real.
+
+Para publicarlo, sigue [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 ### Forzar errores del transportista
 

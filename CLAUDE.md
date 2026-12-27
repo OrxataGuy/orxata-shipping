@@ -61,7 +61,8 @@ No borres, omitas ni debilites un test para que pase. Un error corregido lleva u
 
 - El disco de producción es temporal: los archivos van a R2.
 - No hay workers ni planificador. Las tareas programadas usan Vercel Cron con un secreto.
-- La app usa la conexión con pooler de Neon y las migraciones, la directa.
+- La app usa la conexión con pooler de Neon y las migraciones, la directa. Las dos salen de `DB_URL`.
+- Publica GitHub Actions: tests, migraciones y aviso a Vercel. Con `DEPLOY_ENABLED` activado, un `push` a `main` publica (`docs/DEPLOY.md`).
 - Sin `config:cache` ni `optimize` al construir la imagen.
 - Todo debe caber en los planes gratuitos. Avisa antes de añadir algo que pueda costar dinero.
 - El plan gratuito de Vercel es para uso no comercial: no añadas anuncios ni pagos sin avisar de que hay que cambiar de plan.

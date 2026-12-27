@@ -29,7 +29,6 @@
         <env name="DB_USERNAME" value="shipping" force="true"/>
         <env name="DB_PASSWORD" value="shipping" force="true"/>
         <env name="DB_URL" value="" force="true"/>
-        <env name="DB_DIRECT_HOST" value="" force="true"/>
         <env name="FILESYSTEM_DISK" value="local"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>

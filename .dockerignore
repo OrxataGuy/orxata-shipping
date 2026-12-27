@@ -1,0 +1,22 @@
+# Nothing from this computer goes into the image: neither secrets nor data.
+.env
+.env.*
+.git
+.github
+.claude
+bootstrap/cache/*.php
+docker/postgres
+docs
+node_modules
+public/build
+public/hot
+public/storage
+storage/app/private
+storage/app/public
+storage/framework/cache/data
+storage/framework/sessions
+storage/framework/views
+storage/logs
+tests
+vendor
+public/fonts-manifest.dev.json

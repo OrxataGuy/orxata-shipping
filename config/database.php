@@ -3,6 +3,11 @@
 use Illuminate\Support\Str;
 use Pdo\Mysql;
 
+// Neon gives one address, which goes through its connection pooler: "ep-name-123-pooler.region.aws.neon.tech".
+// The same address without "-pooler" goes straight to the database, and that is the one the migrations need.
+$databaseHost = (string) parse_url((string) env('DB_URL'), PHP_URL_HOST);
+$directHost = str_replace('-pooler.', '.', $databaseHost);
+
 return [
 
     /*
@@ -99,11 +104,8 @@ return [
             // Otherwise a failed query would write addresses in the logs.
             'mask_bindings_in_exception_messages' => true,
             'sslmode' => env('DB_SSLMODE', 'prefer'),
-            // Migrations skip Neon's connection pooler and use the direct host.
-            'direct' => array_filter([
-                'host' => env('DB_DIRECT_HOST'),
-                'sslmode' => env('DB_DIRECT_SSLMODE'),
-            ]),
+            // With this Laravel knows that there is a pooler, and only skips it for the migrations.
+            'direct' => $directHost !== $databaseHost ? ['host' => $directHost] : [],
         ],
 
         'sqlsrv' => [

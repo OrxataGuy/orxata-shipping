@@ -4,6 +4,7 @@ return [
     'errors' => [
         'cannot_cancel' => 'Este envío ya no se puede cancelar.',
         'invalid_credentials' => 'El transportista no acepta estas credenciales. Revísalas y vuelve a ponerlas.',
+        'label_unavailable' => 'Ahora no se puede abrir la etiqueta. Prueba otra vez dentro de un rato.',
         'no_label' => 'Este envío no tiene etiqueta.',
         'not_active' => 'Este transportista no está activado. Actívalo para gestionar sus envíos.',
         'not_registered_yet' => 'El transportista todavía no tiene este envío. Espera unos minutos y vuelve a comprobarlo.',

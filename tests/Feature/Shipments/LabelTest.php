@@ -2,8 +2,10 @@
 
 use App\Carriers\Simulation\SimulatedLabel;
 use App\Enums\ShipmentStatus;
+use App\Models\CarrierConnection;
 use App\Models\Shipment;
 use Illuminate\Support\Facades\Storage;
+use Tests\Support\FakeFedex;
 
 test('the owner downloads the label as a PDF', function (string $carrier) {
     $shipment = createdShipment($user = userWithCarriers(), $carrier);
@@ -58,6 +60,26 @@ test('the label is served even if it cannot be kept', function () {
     Storage::shouldReceive('put')->andThrow(new RuntimeException('The bucket does not answer.'));
 
     $this->actingAs($user)->get(route('shipments.label', $shipment))->assertOk();
+});
+
+test('if the storage does not answer at all, the label is asked for again', function () {
+    $shipment = createdShipment($user = userWithCarriers());
+    Storage::shouldReceive('exists', 'put')->andThrow(new RuntimeException('The bucket does not answer.'));
+
+    $this->actingAs($user)->get(route('shipments.label', $shipment))->assertOk();
+});
+
+test('a failure of the storage does not look like a lost label', function () {
+    $user = userWithCarriers();
+    $shipment = Shipment::factory()->for($user)->create([
+        'carrier_code' => 'fedex-test', 'status' => ShipmentStatus::Created, 'tracking_number' => '794600000000',
+    ]);
+    CarrierConnection::factory()->for($user)->create(['carrier_code' => 'fedex-test', 'credentials' => FakeFedex::CREDENTIALS]);
+    Storage::shouldReceive('exists')->andThrow(new RuntimeException('The bucket does not answer.'));
+
+    // FedEx only gives it once, and its message says to cancel the shipment.
+    $this->actingAs($user)->get(route('shipments.label', $shipment))
+        ->assertSessionHasErrors(['carrier' => __('carriers.errors.label_unavailable')]);
 });
 
 test('nobody else can download it, not even after it has been kept', function () {

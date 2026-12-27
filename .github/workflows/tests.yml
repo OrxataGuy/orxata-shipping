@@ -1,10 +1,11 @@
-name: tests
+name: tests and deploy
 
 on:
   push:
     branches:
       - main
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -62,3 +63,44 @@ jobs:
 
       - name: Run every check
         run: composer check
+
+  # Off until the DEPLOY_ENABLED variable is "true" (docs/DEPLOY.md). The database goes first: the version
+  # that is online has to work with the new tables, but the new one cannot work without them.
+  deploy:
+    needs: ci
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: '8.5'
+          extensions: pdo_pgsql, intl, zip, gd
+          tools: composer:v2
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --no-dev --no-interaction --no-progress
+
+      - name: Update the database
+        env:
+          APP_ENV: production
+          CACHE_STORE: array
+          LOG_CHANNEL: stderr
+          DB_URL: ${{ secrets.DB_URL }}
+        run: php artisan migrate --force
+
+      - name: Publish on Vercel
+        env:
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: curl --fail --silent --show-error --output /dev/null --request POST "$VERCEL_DEPLOY_HOOK"
