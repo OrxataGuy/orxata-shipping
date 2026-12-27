@@ -32,6 +32,8 @@ export default defineConfig({
         }),
     ]),
     server: {
+        // Not "localhost": on Windows it becomes [::1], which a Content-Security-Policy cannot name.
+        host: '127.0.0.1',
         // Own port, so it can run next to the other projects on this machine.
         port: 5184,
         strictPort: true,

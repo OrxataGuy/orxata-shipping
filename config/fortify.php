@@ -117,6 +117,7 @@ return [
     'limiters' => [
         'login' => 'login',
         'two-factor' => 'two-factor',
+        'verification' => 'verification',
     ],
 
     /*
@@ -143,8 +144,9 @@ return [
     |
     */
 
+    // Registration is not here: Fortify's reveals which emails have an account.
+    // Ours is in routes/auth.php. See docs/decisions/0004-registro-sin-revelar-emails.md.
     'features' => [
-        Features::registration(),
         Features::resetPasswords(),
         Features::emailVerification(),
         Features::twoFactorAuthentication([

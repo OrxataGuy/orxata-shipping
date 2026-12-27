@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { Monitor, Moon, Sun } from '@lucide/vue';
 import { useAppearance } from '@/composables/useAppearance';
+import { t } from '@/i18n';
 
 const { appearance, updateAppearance } = useAppearance();
 
 const tabs = [
-    { value: 'light', Icon: Sun, label: 'Light' },
-    { value: 'dark', Icon: Moon, label: 'Dark' },
-    { value: 'system', Icon: Monitor, label: 'System' },
+    { value: 'light', Icon: Sun, label: t('settings.appearance.light') },
+    { value: 'dark', Icon: Moon, label: t('settings.appearance.dark') },
+    { value: 'system', Icon: Monitor, label: t('settings.appearance.system') },
 ] as const;
 </script>
 
@@ -19,6 +20,8 @@ const tabs = [
             v-for="{ value, Icon, label } in tabs"
             :key="value"
             @click="updateAppearance(value)"
+            type="button"
+            :aria-pressed="appearance === value"
             :class="[
                 'flex items-center rounded-md px-3.5 py-1.5 transition-colors',
                 appearance === value

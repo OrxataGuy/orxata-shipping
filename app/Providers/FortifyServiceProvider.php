@@ -2,8 +2,9 @@
 
 namespace App\Providers;
 
-use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Http\Responses\PasswordResetFailedResponse;
+use App\Http\Responses\PasswordResetLinkResponse;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -11,6 +12,8 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
+use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse;
+use Laravel\Fortify\Contracts\FailedPasswordResetResponse;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
 
@@ -21,7 +24,8 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(FailedPasswordResetLinkRequestResponse::class, PasswordResetLinkResponse::class);
+        $this->app->bind(FailedPasswordResetResponse::class, PasswordResetFailedResponse::class);
     }
 
     /**
@@ -40,7 +44,6 @@ class FortifyServiceProvider extends ServiceProvider
     private function configureActions(): void
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
-        Fortify::createUsersUsing(CreateNewUser::class);
     }
 
     /**
@@ -67,29 +70,57 @@ class FortifyServiceProvider extends ServiceProvider
             'status' => $request->session()->get('status'),
         ]));
 
-        Fortify::registerView(fn () => Inertia::render('auth/Register', [
-            'passwordRules' => Password::defaults()->toPasswordRulesString(),
-        ]));
-
         Fortify::twoFactorChallengeView(fn () => Inertia::render('auth/TwoFactorChallenge'));
 
         Fortify::confirmPasswordView(fn () => Inertia::render('auth/ConfirmPassword'));
     }
 
     /**
-     * Configure rate limiting.
+     * Configure rate limiting. The IP is only reliable if TRUSTED_PROXIES is right.
      */
     private function configureRateLimiting(): void
     {
+        RateLimiter::for('login', fn (Request $request) => [
+            Limit::perMinute(5)->by($this->emailKey($request).'|'.$request->ip()),
+            Limit::perMinute(30)->by($request->ip()),
+        ]);
+
+        // Counted per account being accessed, so changing IP does not give more attempts.
         RateLimiter::for('two-factor', function (Request $request) {
-            return Limit::perMinute(5)->by($request->session()->get('login.id'));
+            $account = $request->session()->get('login.id', $request->ip());
+
+            return [
+                Limit::perMinute(5)->by('minute|'.$account),
+                Limit::perHour(20)->by('hour|'.$account),
+            ];
         });
 
-        RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
+        RateLimiter::for('register', fn (Request $request) => [
+            Limit::perHour(10)->by($request->ip()),
+            Limit::perHour(3)->by($this->emailKey($request)),
+        ]);
 
-            return Limit::perMinute(5)->by($throttleKey);
-        });
+        RateLimiter::for('forgot-password', fn (Request $request) => [
+            Limit::perHour(10)->by($request->ip()),
+            Limit::perHour(3)->by($this->emailKey($request)),
+        ]);
 
+        RateLimiter::for('reset-password', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+
+        // Every resend is an email to an address that nobody has confirmed yet.
+        RateLimiter::for('verification', fn (Request $request) => Limit::perHour(10)->by($request->user()?->id));
+
+        // Changing the email says if it is taken, so it must not be possible to try many.
+        RateLimiter::for('profile', fn (Request $request) => Limit::perHour(10)->by($request->user()?->id));
+    }
+
+    /**
+     * The email in the form, always written the same way.
+     */
+    private function emailKey(Request $request): string
+    {
+        $email = $request->input(Fortify::username());
+
+        return is_string($email) ? Str::transliterate(Str::lower($email)) : '';
     }
 }

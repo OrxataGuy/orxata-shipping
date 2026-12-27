@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
+import { Toaster } from '@/components/ui/sonner';
+import { t } from '@/i18n';
 import { home } from '@/routes';
 
 defineProps<{
@@ -27,7 +29,7 @@ defineProps<{
                                 class="size-9 fill-current text-[var(--foreground)] dark:text-white"
                             />
                         </div>
-                        <span class="sr-only">{{ title }}</span>
+                        <span class="sr-only">{{ t('nav.home') }}</span>
                     </Link>
                     <div class="space-y-2 text-center">
                         <h1 class="text-xl font-medium">{{ title }}</h1>
@@ -39,5 +41,6 @@ defineProps<{
                 <slot />
             </div>
         </div>
+        <Toaster />
     </div>
 </template>

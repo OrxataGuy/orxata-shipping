@@ -3,9 +3,11 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        {{-- Read by Vite and Inertia to mark the styles they add from JavaScript --}}
+        <meta property="csp-nonce" nonce="{{ Vite::cspNonce() }}">
 
         {{-- Inline script to detect system dark mode preference and apply it immediately --}}
-        <script>
+        <script nonce="{{ Vite::cspNonce() }}">
             (function() {
                 const appearance = '{{ $appearance ?? "system" }}';
 
@@ -20,7 +22,7 @@
         </script>
 
         {{-- Inline style to set the HTML background color based on our theme in app.css --}}
-        <style>
+        <style nonce="{{ Vite::cspNonce() }}">
             html {
                 background-color: oklch(1 0 0);
             }
@@ -28,6 +30,12 @@
             html.dark {
                 background-color: oklch(0.145 0 0);
             }
+        </style>
+
+        {{-- Same id as the style that the one-time code field adds without a nonce, so it does not try --}}
+        <style id="input-otp-style" nonce="{{ Vite::cspNonce() }}">
+            [data-input-otp]::selection { background: transparent !important; color: transparent !important; }
+            [data-input-otp] + * { pointer-events: all !important; }
         </style>
 
         <link rel="icon" href="/favicon.ico" sizes="any">

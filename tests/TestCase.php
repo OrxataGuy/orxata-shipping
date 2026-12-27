@@ -3,14 +3,26 @@
 namespace Tests;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
-use Laravel\Fortify\Features;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 
 abstract class TestCase extends BaseTestCase
 {
-    protected function skipUnlessFortifyHas(string $feature, ?string $message = null): void
+    /** The only password that the fake leak checker knows about. */
+    public const string LEAKED_PASSWORD = 'a-leaked-password';
+
+    protected function setUp(): void
     {
-        if (! Features::enabled($feature)) {
-            $this->markTestSkipped($message ?? "Fortify feature [{$feature}] is not enabled.");
-        }
+        parent::setUp();
+
+        Sleep::fake();
+
+        // No test may reach a real service.
+        Http::preventStrayRequests();
+        Http::fake([
+            'api.pwnedpasswords.com/*' => Http::response(
+                substr(strtoupper(sha1(self::LEAKED_PASSWORD)), 5).':10',
+            ),
+        ]);
     }
 }

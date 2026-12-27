@@ -129,7 +129,10 @@ return [
 
     'cookie' => env(
         'SESSION_COOKIE',
-        Str::slug((string) env('APP_NAME', 'laravel')).'-session',
+        // With "__Host-" the browser itself refuses to share the cookie with other
+        // subdomains, but it only accepts that name over HTTPS.
+        (str_starts_with((string) env('APP_URL'), 'https://') ? '__Host-' : '')
+            .Str::slug((string) env('APP_NAME', 'laravel')).'-session',
     ),
 
     /*
@@ -169,7 +172,7 @@ return [
     |
     */
 
-    'secure' => env('SESSION_SECURE_COOKIE'),
+    'secure' => env('SESSION_SECURE_COOKIE', str_starts_with((string) env('APP_URL'), 'https://')),
 
     /*
     |--------------------------------------------------------------------------

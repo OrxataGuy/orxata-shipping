@@ -7,7 +7,13 @@ import { initializeFlashToast } from '@/lib/flashToast';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
+// The server only lets styles and scripts with this value run (see SecurityHeaders.php).
+const nonce = document.querySelector<HTMLMetaElement>(
+    'meta[property="csp-nonce"]',
+)?.nonce;
+
 void createInertiaApp({
+    nonce,
     title: (title) => (title ? `${title} - ${appName}` : appName),
     layout: (name) => {
         switch (true) {
