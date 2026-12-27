@@ -1,6 +1,6 @@
 # Orxata Shipping
 
-Plataforma que reúne varios transportistas simulados en un panel y una API. Producción: `https://shipping.orxataguy.com`. Es un proyecto de portfolio: prima la claridad sobre la cantidad de funciones.
+Plataforma que reúne varios transportistas en un panel y una API. Es la infraestructura de en medio: cada usuario pone las credenciales de su contrato con cada transportista y la app las usa para sus gestiones. Producción: `https://shipping.orxataguy.com`. Es un proyecto de portfolio: prima la claridad sobre la cantidad de funciones.
 
 ## Stack
 
@@ -49,7 +49,8 @@ No borres, omitas ni debilites un test para que pase. Un error corregido lleva u
 
 - Todo recurso con dueño tiene Policy y un test con un segundo usuario. Un recurso ajeno devuelve 404.
 - Toda ruta de la API comprueba permiso **y** transportista de la clave, también en los listados.
-- Las claves de API se guardan como hash y se muestran una vez. Las credenciales se guardan cifradas.
+- Las claves de nuestra API se guardan como hash y se muestran una vez.
+- Las credenciales de los transportistas se guardan cifradas. Su dueño puede verlas confirmando la contraseña. No salen en logs, errores, listados ni en la API. Nunca digas que no podemos leerlas: el servidor las descifra para usarlas.
 - Nunca escribas secretos en el código, los logs, los tests, los commits o el chat. No leas ni muestres `.env`.
 - Entrada validada con Form Requests. Nada de `$request->all()` ni de SQL con datos concatenados.
 - No uses `v-html` con datos de usuarios.
@@ -77,13 +78,19 @@ No borres, omitas ni debilites un test para que pase. Un error corregido lleva u
 - No rompas `/api/v1`. Añadir campos opcionales es válido; quitar, renombrar o cambiar su significado exige una versión nueva.
 - Errores siempre en `application/problem+json`.
 
-## Añadir un transportista
+## Transportistas
 
-1. Crea su adaptador en `app/Carriers` y regístralo.
+- Reales: FedEx, Correos y Correos Express. Después, SEUR y DHL, y GLS si se puede. Se usa solo su nombre, sin logotipos, y con un aviso visible de que no hay relación con esas empresas.
+- Ficticios: Garbí Express y Llevant Cargo, solo para la demo y los tests. El usuario de la demo no puede guardar credenciales reales.
+- Crear un envío real puede costar dinero al usuario. Si el transportista no responde, el envío queda sin confirmar y no se reintenta a ciegas.
+- Los tests y GitHub Actions nunca llaman a un transportista real.
+- No digas que un transportista real funciona hasta haberlo probado con credenciales. Mientras tanto, márcalo como no probado.
+
+### Añadir un transportista
+
+1. Lee su documentación oficial. Crea su adaptador en `app/Carriers`, con los campos de sus credenciales, y regístralo.
 2. Pásale los tests comunes de `CarrierAdapter` y añade los de sus particularidades.
 3. Añádelo al catálogo y comprueba que sale en el panel, las claves y "Conecta tu web".
-
-Debe ser ficticio. No uses marcas reales sin autorización expresa.
 
 ## Pide permiso antes de
 
