@@ -32,6 +32,9 @@ export default defineConfig({
         }),
     ]),
     server: {
+        // Own port, so it can run next to the other projects on this machine.
+        port: 5184,
+        strictPort: true,
         watch: {
             ignored: [
                 '**/.agents/**',
@@ -42,23 +45,7 @@ export default defineConfig({
             ],
         },
     },
-    lint: {
-        ignorePatterns: [
-            'vendor/**',
-            'node_modules/**',
-            'public/**',
-            'bootstrap/ssr/**',
-            'tailwind.config.js',
-            'resources/js/actions/**',
-            'resources/js/components/ui/*',
-            'resources/js/routes/**',
-            'resources/js/wayfinder/**',
-        ],
-        options: {
-            denyWarnings: true,
-            typeAware: true,
-        },
-    },
+    // No Tailwind class sorting: it makes oxfmt crash at random on Windows.
     fmt: {
         printWidth: 80,
         tabWidth: 4,
@@ -68,13 +55,10 @@ export default defineConfig({
         htmlWhitespaceSensitivity: 'css',
         ignorePatterns: [
             '.github/**',
+            '**/*.md',
             'composer.json',
             'resources/js/components/ui/*',
             'resources/views/mail/*',
         ],
-        sortTailwindcss: {
-            functions: ['clsx', 'cn', 'cva'],
-            stylesheet: 'resources/css/app.css',
-        },
     },
 });

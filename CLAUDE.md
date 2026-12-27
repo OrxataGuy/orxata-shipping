@@ -8,13 +8,15 @@ Laravel, Fortify, Sanctum, Vue 3, Inertia, TypeScript, Tailwind, PostgreSQL (Neo
 
 ## Comandos
 
+- Primera vez: `composer setup`
 - Arrancar servicios: `docker compose up -d`
 - Desarrollo: `composer run dev`
 - Tests: `php artisan test`
 - Un test: `php artisan test --filter=Nombre`
 - Análisis de PHP: `vendor/bin/phpstan analyse`
 - Formato de PHP: `vendor/bin/pint`
-- Frontend: `npm run lint`, `npm run type-check` y `npm run build`
+- Frontend: `npm run lint`, `npm run format`, `npm run type-check` y `npm run build`
+- Todas las comprobaciones, como en GitHub Actions: `composer check`
 
 ## Antes de cada cambio
 

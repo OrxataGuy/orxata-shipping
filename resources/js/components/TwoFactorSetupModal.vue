@@ -170,9 +170,10 @@ watch(
                                     v-else
                                     class="relative z-10 overflow-hidden border p-5"
                                 >
-                                    <div
-                                        v-html="qrCodeSvg"
-                                        class="flex aspect-square size-full items-center justify-center"
+                                    <img
+                                        :src="`data:image/svg+xml,${encodeURIComponent(qrCodeSvg)}`"
+                                        alt="Código QR para la aplicación de autenticación"
+                                        class="aspect-square size-full"
                                         :style="{
                                             filter:
                                                 resolvedAppearance === 'dark'

@@ -1,0 +1,29 @@
+# Servicios locales. Los puertos son propios de este proyecto para no chocar con otros.
+name: orxata-shipping
+
+services:
+    postgres:
+        image: postgres:18-alpine
+        environment:
+            POSTGRES_USER: shipping
+            POSTGRES_PASSWORD: shipping
+            POSTGRES_DB: shipping
+        ports:
+            - '127.0.0.1:35432:5432'
+        volumes:
+            - postgres:/var/lib/postgresql
+            - ./docker/postgres:/docker-entrypoint-initdb.d:ro
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U shipping -d shipping_test']
+            interval: 3s
+            timeout: 3s
+            retries: 20
+
+    mailpit:
+        image: axllent/mailpit:v1.35
+        ports:
+            - '127.0.0.1:35025:1025'
+            - '127.0.0.1:35080:8025'
+
+volumes:
+    postgres:
